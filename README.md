@@ -7,6 +7,18 @@ Agentic SparkOps combines a local PySpark execution environment, performance pro
 > **Project status:** Proof of concept (POC). The optimizer generates recommendations; performance improvements must be validated by running and benchmarking the code in the target environment.
 
 ---
+Project Aim
+The aim of Agentic SparkOps is to reduce the cost of running PySpark workloads on cloud platforms while maintaining acceptable query performance.
+
+Cloud Spark jobs can become expensive due to inefficient joins, unnecessary shuffles, excessive repartitioning, and inefficient resource utilization.
+
+Our goal is to build an AI-powered, cost-aware optimization assistant that analyzes PySpark code and recommends improvements by considering three important factors:
+1. Budget: Minimize unnecessary cloud compute and resource consumption.
+2. Performance: Improve query execution efficiency and reduce execution time.
+3. Resource utilization: Avoid unnecessary data movement, memory usage, and processing overhead.
+By combining Spark profiling, RAG-based optimization knowledge, execution history, and AI agents, Agentic SparkOps aims to help data engineers make better cost-versus-performance decisions before running workloads at scale.
+
+---
 
 ## Table of Contents
 
