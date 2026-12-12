@@ -1,0 +1,8 @@
+pyspark
+fastapi
+uvicorn
+python-dotenv
+chromadb
+sentence-transformers
+autogen
+openai
