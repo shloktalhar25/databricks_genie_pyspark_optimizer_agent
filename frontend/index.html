@@ -4,9 +4,27 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Agentic SparkOps</title>
-
+    <title>Agentic SparkOps — Databricks Notebook</title>
     <style>
+        :root {
+            --bg-app: #f6f7f9;
+            --bg-white: #ffffff;
+            --bg-hover: #f1f3f5;
+            --border-light: #e2e6ec;
+            --border-cell: #d0d7de;
+            --border-focus: #2272b4;
+            --text-primary: #1b3139;
+            --text-secondary: #5a6872;
+            --text-muted: #8b959e;
+            --db-blue: #1d63b8;
+            --db-blue-hover: #175299;
+            --db-red: #ff3621;
+            --db-green: #00875a;
+            --db-green-bg: #e3fcef;
+            --db-red-bg: #ffebe6;
+            --db-red-text: #bf2600;
+        }
+
         * {
             box-sizing: border-box;
             margin: 0;
@@ -14,386 +32,871 @@
         }
 
         body {
-            background: #111318;
-            color: #e5e7eb;
-            font-family: Arial, sans-serif;
-        }
-
-        header {
-            height: 65px;
-            padding: 0 25px;
-            border-bottom: 1px solid #292d36;
+            background: var(--bg-app);
+            color: var(--text-primary);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            height: 100vh;
             display: flex;
-            align-items: center;
-            justify-content: space-between;
-        }
-
-        .logo {
-            font-size: 19px;
-            font-weight: bold;
-        }
-
-        .status {
-            color: #4ade80;
-            font-size: 13px;
-        }
-
-        .container {
-            max-width: 1050px;
-            margin: 40px auto;
-            padding: 0 20px;
-        }
-
-        h2 {
-            margin-bottom: 8px;
-        }
-
-        .subtitle {
-            color: #9298a5;
-            font-size: 14px;
-            margin-bottom: 25px;
-        }
-
-        .toolbar {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 25px;
-        }
-
-        button {
-            border: none;
-            padding: 9px 15px;
-            border-radius: 6px;
-            cursor: pointer;
-            font-weight: 600;
-        }
-
-        .add-btn {
-            background: #2563eb;
-            color: white;
-        }
-
-        .run-btn {
-            background: #166534;
-            color: white;
-        }
-
-        .delete-btn {
-            background: #343944;
-            color: #fca5a5;
-        }
-
-        .cell {
-            background: #191c23;
-            border: 1px solid #303540;
-            border-radius: 9px;
-            margin-bottom: 22px;
+            flex-direction: column;
             overflow: hidden;
         }
 
-        .cell-header {
-            padding: 12px 15px;
+        /* Global Top Bar */
+        .global-topbar {
+            height: 46px;
+            background: var(--bg-app);
+            padding: 0 14px;
             display: flex;
-            justify-content: space-between;
             align-items: center;
-            border-bottom: 1px solid #303540;
-            font-size: 13px;
-            color: #aab0bd;
+            justify-content: space-between;
+            flex-shrink: 0;
         }
 
-        .cell-actions {
+        .global-left {
             display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .hamburger {
+            background: transparent;
+            border: none;
+            font-size: 16px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            padding: 4px 6px;
+            border-radius: 4px;
+        }
+
+        .hamburger:hover {
+            background: var(--bg-hover);
+        }
+
+        .db-brand {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            font-weight: 700;
+            font-size: 16px;
+            color: var(--text-primary);
+            letter-spacing: -0.3px;
+        }
+
+        .db-brand svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        .global-search {
+            width: 440px;
+            max-width: 40vw;
+            height: 30px;
+            background: var(--bg-white);
+            border: 1px solid var(--border-light);
+            border-radius: 6px;
+            padding: 0 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 12.5px;
+            color: var(--text-muted);
+        }
+
+        .global-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .docs-link {
+            font-size: 12.5px;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .sparkle-btn {
+            background: transparent;
+            border: 1px solid transparent;
+            border-radius: 6px;
+            padding: 4px 7px;
+            cursor: pointer;
+            font-size: 15px;
+            color: #9333ea;
+        }
+
+        .sparkle-btn:hover,
+        .sparkle-btn.active {
+            background: #f3e8ff;
+            border-color: #e9d5ff;
+        }
+
+        .avatar {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: #9d174d;
+            color: #ffffff;
+            font-size: 12px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Notebook Tab Bar */
+        .tab-bar {
+            height: 36px;
+            background: var(--bg-app);
+            border-bottom: 1px solid var(--border-light);
+            display: flex;
+            align-items: flex-end;
+            padding: 0 12px 0 40px;
+            flex-shrink: 0;
+        }
+
+        .notebook-tab {
+            background: var(--bg-white);
+            border: 1px solid var(--border-light);
+            border-bottom: 1px solid var(--bg-white);
+            border-radius: 6px 6px 0 0;
+            padding: 6px 12px;
+            font-size: 12.5px;
+            font-weight: 500;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: -1px;
+        }
+
+        .tab-close {
+            color: var(--text-muted);
+            font-size: 13px;
+            margin-left: 4px;
+        }
+
+        .tab-add-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 16px;
+            padding: 5px 10px;
+            cursor: pointer;
+            border-radius: 4px;
+            margin-bottom: 2px;
+        }
+
+        .tab-add-btn:hover {
+            background: var(--bg-hover);
+        }
+
+        /* Notebook Action Bar */
+        .action-bar {
+            height: 44px;
+            background: var(--bg-white);
+            border-bottom: 1px solid var(--border-light);
+            padding: 0 16px 0 48px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-shrink: 0;
+        }
+
+        .action-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .lang-pill {
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--text-primary);
+            padding: 4px 8px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .lang-pill:hover {
+            background: var(--bg-hover);
+        }
+
+        .star-icon {
+            color: var(--text-muted);
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .edit-status {
+            font-size: 12px;
+            color: var(--text-muted);
+            text-decoration: underline;
+            text-decoration-color: var(--border-light);
+            text-underline-offset: 3px;
+        }
+
+        .action-right {
+            display: flex;
+            align-items: center;
             gap: 8px;
         }
 
-        .cell textarea {
+        .db-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 11px;
+            font-size: 12.5px;
+            font-weight: 500;
+            border-radius: 4px;
+            border: 1px solid var(--border-cell);
+            background: var(--bg-white);
+            color: var(--text-primary);
+            cursor: pointer;
+        }
+
+        .db-btn:hover {
+            background: var(--bg-hover);
+        }
+
+        .connect-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #9ca3af;
+        }
+
+        .connect-dot.connected {
+            background: var(--db-blue);
+        }
+
+        .connect-dot.error {
+            background: var(--db-red);
+        }
+
+        /* Main Workspace */
+        .workspace {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+            background: var(--bg-white);
+        }
+
+        /* Narrow Left & Right Rails */
+        .icon-rail {
+            width: 40px;
+            background: var(--bg-white);
+            border-right: 1px solid var(--border-light);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-top: 12px;
+            gap: 14px;
+            flex-shrink: 0;
+        }
+
+        .icon-rail.right {
+            border-right: none;
+            border-left: 1px solid var(--border-light);
+        }
+
+        .rail-icon {
+            width: 28px;
+            height: 28px;
+            border-radius: 4px;
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+
+        .rail-icon:hover {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+        }
+
+        .rail-icon.active {
+            background: #e8f2fa;
+            color: var(--db-blue);
+        }
+
+        /* Notebook Canvas */
+        .notebook-pane {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px 28px 60px;
+            background: var(--bg-white);
+        }
+
+        .notebook-container {
+            max-width: 980px;
+            margin: 0 auto;
+        }
+
+        /* Databricks Cell */
+        .cell {
+            display: flex;
+            align-items: flex-start;
+            gap: 6px;
+            margin-bottom: 14px;
+        }
+
+        .cell-gutter-controls {
+            width: 24px;
+            padding-top: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            color: var(--text-muted);
+            font-size: 12px;
+            user-select: none;
+            flex-shrink: 0;
+        }
+
+        .cell-box {
+            flex: 1;
+            background: var(--bg-white);
+            border: 1.5px solid var(--border-cell);
+            border-radius: 6px;
+            overflow: hidden;
+            transition: border-color 0.15s, box-shadow 0.15s;
+        }
+
+        .cell-box:focus-within {
+            border-color: var(--border-focus);
+            box-shadow: 0 0 0 1px var(--border-focus);
+        }
+
+        .cell-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 6px 10px;
+            background: var(--bg-white);
+        }
+
+        .cell-top-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .run-split-btn {
+            background: var(--db-blue);
+            color: #ffffff;
+            border: none;
+            border-radius: 4px;
+            padding: 4px 10px;
+            font-size: 11.5px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .run-split-btn:hover {
+            background: var(--db-blue-hover);
+        }
+
+        .run-split-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .cell-num {
+            font-size: 12px;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .cell-top-right {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .cell-lang-tag {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            background: var(--bg-app);
+            border: 1px solid var(--border-light);
+            padding: 2px 7px;
+            border-radius: 4px;
+        }
+
+        .cell-icon-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            padding: 4px 6px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 13px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .cell-icon-btn:hover {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+        }
+
+        .cell-icon-btn.optimize {
+            color: #9333ea;
+            font-size: 13px;
+        }
+
+        .cell-icon-btn.optimize:hover {
+            background: #f3e8ff;
+        }
+
+        .cell-editor {
             width: 100%;
-            min-height: 145px;
-            resize: vertical;
-            background: #151820;
+            min-height: 76px;
+            padding: 6px 14px 12px 44px;
             border: none;
             outline: none;
-            color: #d1e7ff;
-            padding: 18px;
-            font-family: Consolas, monospace;
-            font-size: 14px;
-            line-height: 1.7;
+            resize: vertical;
+            background: var(--bg-white);
+            color: var(--text-primary);
+            font-family: Consolas, "Fira Code", "Courier New", monospace;
+            font-size: 13.5px;
+            line-height: 1.55;
+            display: block;
         }
 
-        .output {
-            padding: 15px;
-            border-top: 1px solid #303540;
-            color: #9ca3af;
-            font-family: Consolas, monospace;
-            font-size: 13px;
+        .cell-editor::placeholder {
+            color: var(--text-muted);
+        }
+
+        /* Cell Output */
+        .cell-output-wrapper {
+            border-top: 1px solid var(--border-light);
+            background: #fafbfc;
+        }
+
+        .cell-output-wrapper.hidden {
+            display: none;
+        }
+
+        .output-status-bar {
+            padding: 5px 14px;
+            font-size: 11.5px;
+            color: var(--text-secondary);
+            border-bottom: 1px solid var(--border-light);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .output-badge {
+            font-weight: 600;
+            padding: 1px 6px;
+            border-radius: 3px;
+            font-size: 11px;
+        }
+
+        .output-badge.ok {
+            background: var(--db-green-bg);
+            color: var(--db-green);
+        }
+
+        .output-badge.err {
+            background: var(--db-red-bg);
+            color: var(--db-red-text);
+        }
+
+        .output-badge.running {
+            background: #e8f2fa;
+            color: var(--db-blue);
+        }
+
+        .output-content {
+            padding: 10px 14px;
+            font-family: Consolas, "Courier New", monospace;
+            font-size: 12.5px;
+            line-height: 1.5;
+            color: var(--text-primary);
             white-space: pre-wrap;
-            min-height: 35px;
+            max-height: 300px;
+            overflow-y: auto;
         }
 
+        /* Spark Performance Strip */
         .performance {
             display: none;
-            padding: 15px;
-            border-top: 1px solid #303540;
-            background: #151820;
+            padding: 10px 14px;
+            border-top: 1px solid var(--border-light);
+            background: #f4f6f9;
         }
 
         .performance-title {
-            font-size: 13px;
-            font-weight: bold;
-            color: #60a5fa;
-            margin-bottom: 12px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            color: var(--db-blue);
+            margin-bottom: 8px;
         }
 
         .metrics-grid {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
-            gap: 10px;
+            gap: 8px;
         }
 
         .metric {
-            background: #20242e;
-            padding: 12px;
-            border-radius: 7px;
+            background: var(--bg-white);
+            border: 1px solid var(--border-light);
+            border-radius: 4px;
+            padding: 6px 9px;
         }
 
         .metric-label {
-            color: #9298a5;
-            font-size: 11px;
-            margin-bottom: 7px;
+            font-size: 10.5px;
+            color: var(--text-secondary);
         }
 
         .metric-value {
-            color: #e5e7eb;
-            font-size: 17px;
-            font-weight: bold;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--text-primary);
+            font-family: Consolas, monospace;
         }
 
-        .empty {
-            color: #777f8d;
+        /* Optimization Panel */
+        .optimization-panel {
+            display: none;
+            padding: 12px 14px;
+            border-top: 1px solid #e9d5ff;
+            background: #faf5ff;
+            font-size: 12.5px;
         }
 
-        /* SparkOps AI Assistant */
-
-        .agent-panel {
-            margin-top: 35px;
-            background: #191c23;
-            border: 1px solid #303540;
-            border-radius: 10px;
-            overflow: hidden;
+        .optimization-panel pre {
+            background: var(--bg-white);
+            border: 1px solid #e9d5ff;
+            border-radius: 4px;
+            padding: 10px;
+            font-family: Consolas, monospace;
+            font-size: 12px;
+            overflow-x: auto;
+            white-space: pre-wrap;
+            margin: 8px 0;
         }
 
-        .agent-header {
-            padding: 18px 20px;
+        .optimization-actions {
             display: flex;
-            justify-content: space-between;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        /* Keyboard Shortcuts Hint */
+        .shortcut-hints {
+            text-align: center;
+            margin-top: 24px;
+            font-family: Consolas, monospace;
+            font-size: 12px;
+            color: var(--text-muted);
+            line-height: 1.8;
+        }
+
+        /* Right-Side SparkOps Assistant Drawer */
+        .assistant-drawer {
+            width: 360px;
+            background: var(--bg-white);
+            border-left: 1px solid var(--border-light);
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+        }
+
+        .assistant-drawer.collapsed {
+            display: none;
+        }
+
+        .assistant-header {
+            padding: 12px 14px;
+            border-bottom: 1px solid var(--border-light);
+            display: flex;
             align-items: center;
-            border-bottom: 1px solid #303540;
+            justify-content: space-between;
         }
 
-        .agent-title {
-            font-size: 17px;
-            font-weight: bold;
-            margin-bottom: 5px;
+        .assistant-title {
+            font-size: 13.5px;
+            font-weight: 700;
+            color: var(--text-primary);
         }
 
-        .agent-subtitle {
-            color: #9298a5;
-            font-size: 12px;
-        }
-
-        .agent-status {
-            color: #4ade80;
-            font-size: 12px;
+        .ai-ready-badge {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--db-green);
+            background: var(--db-green-bg);
+            padding: 2px 8px;
+            border-radius: 10px;
         }
 
         .agent-chat {
-            min-height: 180px;
-            max-height: 380px;
+            flex: 1;
             overflow-y: auto;
-            padding: 18px;
-            background: #151820;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            background: #f9fafb;
         }
 
         .agent-message {
-            padding: 13px 15px;
-            margin-bottom: 12px;
-            border-radius: 8px;
-            font-size: 13px;
-            line-height: 1.7;
+            padding: 9px 12px;
+            border-radius: 6px;
+            font-size: 12.5px;
+            line-height: 1.5;
             white-space: pre-wrap;
-            max-width: 85%;
+            max-width: 92%;
         }
 
         .agent-message.assistant {
-            background: #242938;
-            color: #e5e7eb;
+            background: var(--bg-white);
+            border: 1px solid var(--border-light);
+            color: var(--text-primary);
+            align-self: flex-start;
         }
 
         .agent-message.user {
-            background: #263c65;
-            color: white;
-            margin-left: auto;
+            background: var(--db-blue);
+            color: #ffffff;
+            align-self: flex-end;
         }
 
-        .agent-input-area {
+        .quick-prompts {
+            padding: 8px 12px;
+            border-top: 1px solid var(--border-light);
             display: flex;
-            gap: 10px;
-            padding: 15px;
-            border-top: 1px solid #303540;
+            flex-wrap: wrap;
+            gap: 6px;
         }
 
-        .agent-input-area textarea {
-            flex: 1;
-            resize: vertical;
-            min-height: 45px;
-            max-height: 120px;
-            padding: 12px;
-            background: #111318;
-            color: white;
-            border: 1px solid #303540;
-            border-radius: 7px;
-            outline: none;
-            font-family: Arial, sans-serif;
-            font-size: 13px;
-        }
-
-        .agent-input-area button {
-            background: #4f46e5;
-            color: white;
-            padding: 0 18px;
-        }
-
-        .agent-input-area button:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-        }
-
-
-        .optimize-btn {
-            background: #6d5dfc;
-            color: white;
-            border: none;
-            padding: 7px 12px;
-            border-radius: 5px;
+        .quick-chip {
+            font-size: 11px;
+            padding: 3px 8px;
+            border-radius: 12px;
+            border: 1px solid var(--border-light);
+            background: var(--bg-app);
+            color: var(--text-secondary);
             cursor: pointer;
         }
 
-        .optimize-btn:disabled {
+        .quick-chip:hover {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+        }
+
+        .agent-input-area {
+            padding: 10px 12px;
+            border-top: 1px solid var(--border-light);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .agent-input-area textarea {
+            width: 100%;
+            padding: 8px 10px;
+            border: 1px solid var(--border-cell);
+            border-radius: 4px;
+            font-family: inherit;
+            font-size: 12.5px;
+            resize: none;
+            outline: none;
+        }
+
+        .agent-input-area textarea:focus {
+            border-color: var(--border-focus);
+        }
+
+        .agent-send-btn {
+            background: var(--db-blue);
+            color: #ffffff;
+            border: none;
+            padding: 7px 12px;
+            border-radius: 4px;
+            font-size: 12.5px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .agent-send-btn:hover {
+            background: var(--db-blue-hover);
+        }
+
+        .agent-send-btn:disabled {
             opacity: 0.6;
             cursor: not-allowed;
-        }
-
-        .optimization-panel {
-            margin-top: 12px;
-            padding: 15px;
-            background: #1e1e2e;
-            border: 1px solid #6d5dfc;
-            border-radius: 8px;
-            color: #dcdcf0;
-            white-space: pre-wrap;
-            overflow-x: auto;
-            font-family: Consolas, monospace;
-            font-size: 13px;
-        }
-
-        @media (max-width: 650px) {
-            .metrics-grid {
-                grid-template-columns: repeat(2, 1fr);
-            }
-
-            .agent-input-area {
-                flex-direction: column;
-            }
-
-            .agent-input-area button {
-                padding: 12px;
-            }
         }
     </style>
 </head>
 
 <body>
 
-    <header>
-        <div class="logo">⚡ Agentic SparkOps</div>
-        <div class="status">● Local Spark · UI Ready</div>
-    </header>
-
-    <div class="container">
-
-        <h2>Untitled Notebook</h2>
-
-        <p class="subtitle">
-            Python Notebook · Local Execution Environment
-        </p>
-
-        <div class="toolbar">
-            <button class="add-btn" onclick="addCell()">
-                + Add Cell
-            </button>
+    <!-- Global Databricks-style Top Bar -->
+    <header class="global-topbar">
+        <div class="global-left">
+            <button class="hamburger" title="Menu">☰</button>
+            <div class="db-brand">
+                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 2L2 7.5L12 13L22 7.5L12 2Z" fill="#FF3621"/>
+                    <path d="M2 12L12 17.5L22 12" stroke="#FF3621" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M2 16.5L12 22L22 16.5" stroke="#FF3621" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span>databricks</span>
+            </div>
         </div>
 
-        <!-- Notebook Cells -->
-        <div id="notebook"></div>
+        <div class="global-search">
+            <span>🔍 Search data, notebooks, recents, and more...</span>
+            <span>⌘ + P</span>
+        </div>
 
-        <!-- SparkOps AI Assistant -->
-        <section class="agent-panel">
+        <div class="global-right">
+            <span class="docs-link">docs ▾</span>
+            <button class="sparkle-btn active" id="top-assistant-btn" title="Toggle SparkOps Assistant" onclick="toggleAssistant()">✦</button>
+            <div class="avatar">S</div>
+        </div>
+    </header>
 
-            <div class="agent-header">
+    <!-- Notebook Tab Bar -->
+    <div class="tab-bar">
+        <div class="notebook-tab">
+            <span>📓</span>
+            <span>Agentic_SparkOps_Notebook</span>
+            <span class="tab-close">×</span>
+        </div>
+        <button class="tab-add-btn" title="Add Code Cell" onclick="addCell()">+</button>
+    </div>
 
-                <div>
-                    <div class="agent-title">
-                        ⚡ SparkOps AI Assistant
-                    </div>
+    <!-- Notebook Action Bar -->
+    <div class="action-bar">
+        <div class="action-left">
+            <span style="color: var(--text-muted); cursor: pointer;">⋮</span>
+            <span class="lang-pill">Python ▾</span>
+            <span class="star-icon">☆</span>
+            <span class="edit-status">Last edit was now</span>
+        </div>
+        <div class="action-right">
+            <button class="db-btn" onclick="runAllCells()">▶ Run all</button>
+            <div class="db-btn" id="cluster-pill">
+                <span class="connect-dot" id="cluster-dot"></span>
+                <span id="cluster-text">Connect ▾</span>
+            </div>
+            <button class="db-btn" onclick="addCell()">+ Code</button>
+            <button class="db-btn" onclick="clearAllOutputs()">Clear</button>
+        </div>
+    </div>
 
-                    <div class="agent-subtitle">
-                        Analyze and optimize your Spark workloads
-                    </div>
+    <!-- Main Workspace -->
+    <div class="workspace">
+        <!-- Left Narrow Rail -->
+        <div class="icon-rail">
+            <button class="rail-icon" title="Outline">☷</button>
+            <button class="rail-icon" title="Add Code Cell" onclick="addCell()">📁</button>
+            <button class="rail-icon" title="SparkOps Assistant" onclick="toggleAssistant()">✦</button>
+        </div>
+
+        <!-- Notebook Canvas -->
+        <main class="notebook-pane">
+            <div class="notebook-container">
+                <div id="notebook"></div>
+                <div class="shortcut-hints">
+                    <div>[Shift+Enter] to run and move to next cell</div>
+                    <div>[+ Code] to add a new PySpark cell</div>
                 </div>
+            </div>
+        </main>
 
-                <div class="agent-status">
-                    ● AI Ready
-                </div>
-
+        <!-- Right-Side SparkOps Assistant Drawer -->
+        <aside class="assistant-drawer" id="assistant-drawer">
+            <div class="assistant-header">
+                <div class="assistant-title">✦ SparkOps Assistant</div>
+                <span class="ai-ready-badge">● AI Ready</span>
             </div>
 
             <div id="agent-chat" class="agent-chat">
+                <div class="agent-message assistant">Hello! I'm SparkOps.
 
-                <div class="agent-message assistant">
-                    Hello! I'm SparkOps.
+I can help you:
+• Analyze Spark execution history
+• Identify performance bottlenecks
+• Understand shuffle and partitioning
+• Recommend Spark optimizations
+• Compare previous executions
 
-                    I can help you:
-                    • Analyze Spark execution history
-                    • Identify performance bottlenecks
-                    • Understand shuffle and partitioning
-                    • Recommend Spark optimizations
-                    • Compare previous executions
+Ask me anything about your Spark workload!</div>
+            </div>
 
-                    Ask me anything about your Spark workload!
-                </div>
-
+            <div class="quick-prompts">
+                <button class="quick-chip" onclick="useQuickPrompt('Analyze my last Spark execution')">Analyze last execution</button>
+                <button class="quick-chip" onclick="useQuickPrompt('Check for shuffle or memory spill')">Check shuffle &amp; spill</button>
+                <button class="quick-chip" onclick="useQuickPrompt('Recommend Spark optimizations')">Recommend optimizations</button>
             </div>
 
             <div class="agent-input-area">
-
                 <textarea id="agent-prompt" placeholder="Ask SparkOps about your Spark workload..." rows="2"></textarea>
-
-                <button id="agent-send">
-                    Ask SparkOps
-                </button>
-
+                <button id="agent-send" class="agent-send-btn">Ask SparkOps</button>
             </div>
+        </aside>
 
-        </section>
-
+        <!-- Right Narrow Rail -->
+        <div class="icon-rail right">
+            <button class="rail-icon active" id="rail-assistant-btn" title="Toggle SparkOps Assistant" onclick="toggleAssistant()">💬</button>
+            <button class="rail-icon" title="Clear All Outputs" onclick="clearAllOutputs()">🕒</button>
+            <button class="rail-icon" title="Variables">{x}</button>
+            <button class="rail-icon" title="Run All" onclick="runAllCells()">▶</button>
+        </div>
     </div>
 
     <script>
+        const API_BASE = "http://127.0.0.1:8000";
+        const AGENT_API = `${API_BASE}/agent/analyze`;
+        const SESSION_ID = "ff93e1a1dbef40fc9565a2c99bd16381";
+
         let cellCount = 0;
+
+        async function checkSparkStatus() {
+            const dot = document.getElementById("cluster-dot");
+            const text = document.getElementById("cluster-text");
+            try {
+                const res = await fetch(`${API_BASE}/spark-status`);
+                const data = await res.json();
+                dot.className = "connect-dot connected";
+                text.textContent = `Spark ${data.spark_version || ""} (${data.master || "local"})`;
+            } catch (err) {
+                dot.className = "connect-dot error";
+                text.textContent = "Disconnected";
+            }
+        }
+        checkSparkStatus();
+
+        function toggleAssistant() {
+            const drawer = document.getElementById("assistant-drawer");
+            const topBtn = document.getElementById("top-assistant-btn");
+            const railBtn = document.getElementById("rail-assistant-btn");
+            drawer.classList.toggle("collapsed");
+            topBtn.classList.toggle("active");
+            railBtn.classList.toggle("active");
+        }
 
         function renderPerformance(profile, panel) {
             panel.innerHTML = "";
-
             if (!profile) {
                 panel.style.display = "none";
                 return;
@@ -403,8 +906,7 @@
 
             const title = document.createElement("div");
             title.className = "performance-title";
-            title.textContent = "⚡ Spark Performance";
-
+            title.textContent = "⚡ Spark Performance Metrics";
             panel.appendChild(title);
 
             const grid = document.createElement("div");
@@ -422,7 +924,6 @@
             ];
 
             values.forEach(([label, value]) => {
-
                 const card = document.createElement("div");
                 card.className = "metric";
 
@@ -436,7 +937,6 @@
 
                 card.append(metricLabel, metricValue);
                 grid.appendChild(card);
-
             });
 
             panel.appendChild(grid);
@@ -444,231 +944,272 @@
         }
 
         function addCell(code = "") {
-
             cellCount++;
-
             const notebook = document.getElementById("notebook");
 
             const cell = document.createElement("div");
             cell.className = "cell";
 
-            const header = document.createElement("div");
-            header.className = "cell-header";
+            const gutterControls = document.createElement("div");
+            gutterControls.className = "cell-gutter-controls";
+            gutterControls.innerHTML = "<span>⋮⋮</span><span>⌄</span>";
 
-            const label = document.createElement("span");
-            label.textContent = `In [${cellCount}]`;
+            const box = document.createElement("div");
+            box.className = "cell-box";
 
-            const actions = document.createElement("div");
-            actions.className = "cell-actions";
+            const top = document.createElement("div");
+            top.className = "cell-top";
 
-            const run = document.createElement("button");
-            run.className = "run-btn";
-            run.textContent = "Run ▶";
-            const optimize = document.createElement("button");
-            optimize.className = "optimize-btn";
-            optimize.textContent = "Analyze & Optimize";
-            run.onclick = async () => {
+            const topLeft = document.createElement("div");
+            topLeft.className = "cell-top-left";
 
-                const code = editor.value;
+            const runBtn = document.createElement("button");
+            runBtn.className = "run-split-btn";
+            runBtn.textContent = "▶ ▾";
+            runBtn.title = "Run Cell (Shift+Enter)";
 
-                output.classList.remove("empty");
-                output.textContent = "Executing...";
+            const cellNum = document.createElement("span");
+            cellNum.className = "cell-num";
+            cellNum.textContent = cellCount;
 
-                try {
+            topLeft.append(runBtn, cellNum);
 
-                    const response = await fetch(
-                        "http://127.0.0.1:8000/execute",
-                        {
-                            method: "POST",
-                            headers: {
-                                "Content-Type": "application/json"
-                            },
-                            body: JSON.stringify({
-                                code: code
-                            })
-                        }
-                    );
+            const topRight = document.createElement("div");
+            topRight.className = "cell-top-right";
 
-                    const result = await response.json();
+            const langTag = document.createElement("span");
+            langTag.className = "cell-lang-tag";
+            langTag.textContent = "Python";
 
-                    output.textContent = result.output ||
-                        (result.success
-                            ? "Execution successful."
-                            : "Execution failed.");
+            const deleteBtn = document.createElement("button");
+            deleteBtn.className = "cell-icon-btn";
+            deleteBtn.textContent = "🗑";
+            deleteBtn.title = "Delete Cell";
+            deleteBtn.onclick = () => cell.remove();
 
-                    output.classList.remove("empty");
+            const optimizeBtn = document.createElement("button");
+            optimizeBtn.className = "cell-icon-btn optimize";
+            optimizeBtn.textContent = "✦";
+            optimizeBtn.title = "Analyze & Optimize with SparkOps";
 
-                    renderPerformance(result.profiling, performance);
-
-                } catch (error) {
-
-                    output.textContent =
-                        "Backend connection failed: " + error.message;
-
-                    performance.style.display = "none";
-                }
-            };
-
-            const remove = document.createElement("button");
-            remove.className = "delete-btn";
-            remove.textContent = "Delete";
-
-            remove.onclick = () => cell.remove();
-
-            actions.append(run, optimize, remove);
-            header.append(label, actions);
+            topRight.append(langTag, deleteBtn, optimizeBtn);
+            top.append(topLeft, topRight);
 
             const editor = document.createElement("textarea");
-            editor.placeholder = "# Write your PySpark code here...";
+            editor.className = "cell-editor";
+            editor.placeholder = "Start typing PySpark code or optimize with SparkOps AI (✦)...";
             editor.spellcheck = false;
             editor.value = code;
 
-            const output = document.createElement("div");
-            output.className = "output empty";
-            output.textContent = "Output will appear here.";
+            const outputWrapper = document.createElement("div");
+            outputWrapper.className = "cell-output-wrapper hidden";
+
+            const statusBar = document.createElement("div");
+            statusBar.className = "output-status-bar";
+
+            const outputBadge = document.createElement("span");
+            outputBadge.className = "output-badge";
+
+            const outputMeta = document.createElement("span");
+            statusBar.append(outputBadge, outputMeta);
+
+            const outputContent = document.createElement("div");
+            outputContent.className = "output-content";
 
             const performance = document.createElement("div");
             performance.className = "performance";
 
+            outputWrapper.append(statusBar, outputContent, performance);
+
             const optimizationPanel = document.createElement("div");
             optimizationPanel.className = "optimization-panel";
-            optimizationPanel.style.display = "none";
 
-            optimize.onclick = async () => {
-                const code = editor.value.trim();
+            async function executeThisCell() {
+                const codeText = editor.value;
+                outputWrapper.classList.remove("hidden");
+                outputBadge.className = "output-badge running";
+                outputBadge.textContent = "Running";
+                outputMeta.textContent = "Executing on Spark...";
+                outputContent.textContent = "";
+                performance.style.display = "none";
+                runBtn.disabled = true;
 
-                if (!code) {
+                try {
+                    const response = await fetch(`${API_BASE}/execute`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ code: codeText })
+                    });
+
+                    const result = await response.json();
+
+                    if (result.success) {
+                        outputBadge.className = "output-badge ok";
+                        outputBadge.textContent = "✓ OK";
+                    } else {
+                        outputBadge.className = "output-badge err";
+                        outputBadge.textContent = "✗ Error";
+                    }
+
+                    const execTime = result.profiling?.execution_time_seconds;
+                    outputMeta.textContent = execTime !== undefined ? `Completed in ${execTime}s` : "";
+
+                    outputContent.textContent = result.output || (result.success ? "Command executed successfully." : "Execution failed.");
+                    renderPerformance(result.profiling, performance);
+                } catch (error) {
+                    outputBadge.className = "output-badge err";
+                    outputBadge.textContent = "✗ Connection Error";
+                    outputMeta.textContent = "";
+                    outputContent.textContent = "Backend connection failed: " + error.message;
+                    performance.style.display = "none";
+                } finally {
+                    runBtn.disabled = false;
+                }
+            }
+
+            runBtn.onclick = executeThisCell;
+
+            editor.addEventListener("keydown", (e) => {
+                if (e.key === "Enter" && e.shiftKey) {
+                    e.preventDefault();
+                    executeThisCell();
+                }
+            });
+
+            optimizeBtn.onclick = async () => {
+                const codeText = editor.value.trim();
+                if (!codeText) {
                     alert("Write some PySpark code first.");
                     return;
                 }
 
-                optimize.disabled = true;
-                optimize.textContent = "Analyzing...";
-
+                optimizeBtn.disabled = true;
+                optimizeBtn.textContent = "⏳";
                 optimizationPanel.style.display = "block";
-                optimizationPanel.textContent = "Agent is analyzing your Spark code...";
+                optimizationPanel.textContent = "SparkOps Agent is analyzing your Spark code...";
 
                 try {
-                    const response = await fetch("http://127.0.0.1:8000/agent/optimize", {
+                    const response = await fetch(`${API_BASE}/agent/optimize`, {
                         method: "POST",
-                        headers: {
-                            "Content-Type": "application/json"
-                        },
+                        headers: { "Content-Type": "application/json" },
                         body: JSON.stringify({
-                            session_id: "ff93e1a1dbef40fc9565a2c99bd16381",
-                            code: code
+                            session_id: SESSION_ID,
+                            code: codeText
                         })
                     });
 
                     const data = await response.json();
-
                     if (!response.ok) {
                         throw new Error(data.detail || "Optimization request failed.");
                     }
 
-                    const optimizedCode = data.optimization.optimized_code;
-
+                    const optimizedCode = data.optimization?.optimized_code;
                     optimizationPanel.innerHTML = "";
 
-                    const result = document.createElement("pre");
-                    result.textContent = JSON.stringify(data.optimization, null, 2);
+                    const title = document.createElement("div");
+                    title.style.fontWeight = "600";
+                    title.style.color = "#6b21a8";
+                    title.textContent = "✦ SparkOps Optimization Suggestion";
+
+                    const resultPre = document.createElement("pre");
+                    resultPre.textContent = JSON.stringify(data.optimization, null, 2);
+
+                    const btnRow = document.createElement("div");
+                    btnRow.className = "optimization-actions";
 
                     const acceptBtn = document.createElement("button");
-                    acceptBtn.className = "run-btn";
+                    acceptBtn.className = "run-split-btn";
                     acceptBtn.textContent = "Accept & Replace";
-
                     acceptBtn.onclick = () => {
                         if (!optimizedCode) {
                             alert("No optimized code available.");
                             return;
                         }
-
                         editor.value = optimizedCode;
                         optimizationPanel.style.display = "none";
-
-                        alert("Cell code replaced successfully. Run it when ready.");
                     };
 
-                    optimizationPanel.append(result, acceptBtn);
+                    const dismissBtn = document.createElement("button");
+                    dismissBtn.className = "db-btn";
+                    dismissBtn.textContent = "Dismiss";
+                    dismissBtn.onclick = () => {
+                        optimizationPanel.style.display = "none";
+                    };
 
+                    btnRow.append(acceptBtn, dismissBtn);
+                    optimizationPanel.append(title, resultPre, btnRow);
                 } catch (error) {
                     optimizationPanel.textContent = "Error: " + error.message;
                 } finally {
-                    optimize.disabled = false;
-                    optimize.textContent = "Analyze & Optimize";
+                    optimizeBtn.disabled = false;
+                    optimizeBtn.textContent = "✦";
                 }
             };
 
-            cell.append(header, editor, output, performance, optimizationPanel);
+            box.append(top, editor, outputWrapper, optimizationPanel);
+            cell.append(gutterControls, box);
+            cell._runCell = executeThisCell;
+            cell._clearOutput = () => {
+                outputWrapper.classList.add("hidden");
+                optimizationPanel.style.display = "none";
+            };
             notebook.appendChild(cell);
         }
 
+        async function runAllCells() {
+            const cells = document.querySelectorAll(".cell");
+            for (const cell of cells) {
+                if (cell._runCell) {
+                    await cell._runCell();
+                }
+            }
+        }
+
+        function clearAllOutputs() {
+            const cells = document.querySelectorAll(".cell");
+            cells.forEach(cell => {
+                if (cell._clearOutput) cell._clearOutput();
+            });
+        }
+
         // Initial notebook cell
+        addCell(`from pyspark.sql import SparkSession
 
-        addCell(
-            `from pyspark.sql import SparkSession
-
-# Your Spark code will run here`
-        );
+# Your Spark code will run here`);
 
         // SparkOps AI Assistant Integration
-
-        const AGENT_API = "http://127.0.0.1:8000/agent/analyze";
-
-        // Reuse the session ID generated earlier for your prototype.
-        const SESSION_ID = "ff93e1a1dbef40fc9565a2c99bd16381";
-
         const agentChat = document.getElementById("agent-chat");
         const agentPrompt = document.getElementById("agent-prompt");
         const agentSend = document.getElementById("agent-send");
 
+        function useQuickPrompt(text) {
+            agentPrompt.value = text;
+            sendAgentMessage();
+        }
 
         function addAgentMessage(message, type) {
             const element = document.createElement("div");
-
             element.className = `agent-message ${type}`;
             element.textContent = message;
-
             agentChat.appendChild(element);
             agentChat.scrollTop = agentChat.scrollHeight;
-
             return element;
         }
 
-
         async function sendAgentMessage() {
-            console.log("1. sendAgentMessage started");
             const prompt = agentPrompt.value.trim();
-
             if (!prompt) return;
 
-            if (!SESSION_ID || SESSION_ID.includes("PASTE_")) {
-                addAgentMessage(
-                    "Please configure a valid SparkOps session ID.",
-                    "assistant"
-                );
-                return;
-            }
-
             addAgentMessage(prompt, "user");
-
             agentPrompt.value = "";
             agentSend.disabled = true;
 
-            const loadingMessage = addAgentMessage(
-                "SparkOps is analyzing your workload...",
-                "assistant"
-            );
+            const loadingMessage = addAgentMessage("SparkOps is analyzing your workload...", "assistant");
 
             try {
-                console.log("2. Sending request to:", AGENT_API);
                 const response = await fetch(AGENT_API, {
                     method: "POST",
-
-                    headers: {
-                        "Content-Type": "application/json"
-                    },
-
+                    headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({
                         session_id: SESSION_ID,
                         prompt: prompt
@@ -676,48 +1217,27 @@
                 });
 
                 const result = await response.json();
-
                 if (!response.ok) {
                     throw new Error(result.detail || "Agent request failed");
                 }
 
-                loadingMessage.textContent = result.analysis ||
-                    "The agent returned an empty response.";
-
+                loadingMessage.textContent = result.analysis || "The agent returned an empty response.";
             } catch (error) {
-                console.error("3. Agent API error:", error);
-                loadingMessage.textContent =
-                    "SparkOps error: " + error.message;
-
+                loadingMessage.textContent = "SparkOps error: " + error.message;
             } finally {
-
                 agentSend.disabled = false;
                 agentChat.scrollTop = agentChat.scrollHeight;
-
             }
         }
 
+        agentSend.addEventListener("click", sendAgentMessage);
 
-        // Button click
-        agentSend.addEventListener("click", () => {
-            console.log("SparkOps button clicked");
-            console.log("Prompt:", agentPrompt.value);
-            console.log("Session ID:", SESSION_ID);
-
-            sendAgentMessage();
-        });
-
-
-        // Enter to send, Shift + Enter for a new line
         agentPrompt.addEventListener("keydown", function (event) {
-
             if (event.key === "Enter" && !event.shiftKey) {
                 event.preventDefault();
                 sendAgentMessage();
             }
-
         });
-
     </script>
 
 </body>
